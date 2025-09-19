@@ -10,24 +10,29 @@ environment:
 - POSTGRES_USER=postgres
 - POSTGRES_PASSWORD=password
 - POSTGRES_DB=postgres
+- POSTGRES_PORT=5432
+- POSTGRES_HOST=localhost
 
 processes:
   initdb:
-    command: "initdb --username=postgres --pwfile=<(echo 'password') --pgdata .db"
+    command: "initdb --username=$POSTGRES_USER --pwfile=<(echo '$POSTGRES_PASSWORD') --pgdata $PGDATA"
     # availability:
     #   restart: "no"
 #
 #   # PostgreSQLサーバーの起動プロセス
   postgres:
     # pg_ctl とどちらがよいのか?
-    command: "postgres -D .db -p 5432"
+    command: "postgres -D $PGDATA -p $POSTGRES_PORT"
     depends_on:
       initdb:
         condition: "process_completed"
     # ヘルスチェック
-    health:
-      command: "pg_isready -h localhost -p 5432 -U postgres -d postgres"
-      interval: 3s
-      retries: 10
+    readiness_probe:
+      exec:
+        command: "pg_isready -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER -d $POSTGRES_DB"
+      initial_delay_seconds: 3
+      period_seconds: 3
+      timeout_seconds: 5
+      failure_threshold: 10
     availability:
       restart: "always"

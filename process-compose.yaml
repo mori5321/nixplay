@@ -1,0 +1,33 @@
+version: "0.5"
+
+# プロセス全体で利用する環境変数
+# 手動実行したinitdbの設定に合わせて値を変更
+#
+#
+# なんか環境変数workしてなさそう
+environment:
+- PGDATA=./.db
+- POSTGRES_USER=postgres
+- POSTGRES_PASSWORD=password
+- POSTGRES_DB=postgres
+
+processes:
+  initdb:
+    command: "initdb --username=postgres --pwfile=<(echo 'password') --pgdata .db"
+    # availability:
+    #   restart: "no"
+#
+#   # PostgreSQLサーバーの起動プロセス
+  postgres:
+    # pg_ctl とどちらがよいのか?
+    command: "postgres -D .db -p 5432"
+    depends_on:
+      initdb:
+        condition: "process_completed"
+    # ヘルスチェック
+    health:
+      command: "pg_isready -h localhost -p 5432 -U postgres -d postgres"
+      interval: 3s
+      retries: 10
+    availability:
+      restart: "always"

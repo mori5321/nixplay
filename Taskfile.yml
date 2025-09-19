@@ -1,0 +1,20 @@
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  up:
+    cmds:
+      - process-compose up -D
+  down:
+    cmds:
+      - process-compose down
+
+  # proto:
+  #   cmds:
+  #     - |
+  #       protoc api/v1/*.proto \
+  #       --go_out=. \
+  #       --go_opt=paths=source_relative \
+  #       --proto_path=.
+  #

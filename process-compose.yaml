@@ -1,10 +1,5 @@
 version: "0.5"
 
-# プロセス全体で利用する環境変数
-# 手動実行したinitdbの設定に合わせて値を変更
-#
-#
-# なんか環境変数workしてなさそう
 environment:
 - PGDATA=./.db
 - POSTGRES_USER=postgres
@@ -19,14 +14,12 @@ processes:
     # availability:
     #   restart: "no"
 #
-#   # PostgreSQLサーバーの起動プロセス
   postgres:
     # pg_ctl とどちらがよいのか?
     command: "postgres -D $PGDATA -p $POSTGRES_PORT"
     depends_on:
       initdb:
         condition: "process_completed"
-    # ヘルスチェック
     readiness_probe:
       exec:
         command: "pg_isready -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER -d $POSTGRES_DB"
